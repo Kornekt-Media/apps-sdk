@@ -1,0 +1,121 @@
+{
+  "name": "@kornekt/apps-sdk",
+  "version": "0.1.0",
+  "description": "SDK for running apps inside the Kornekt platform (K-Apps)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./lifecycle": {
+      "types": "./dist/esm/lifecycle/index.d.ts",
+      "import": "./dist/esm/lifecycle/index.js",
+      "require": "./dist/cjs/lifecycle/index.cjs"
+    },
+    "./navigation": {
+      "types": "./dist/esm/navigation/index.d.ts",
+      "import": "./dist/esm/navigation/index.js",
+      "require": "./dist/cjs/navigation/index.cjs"
+    },
+    "./types": {
+      "types": "./dist/esm/types.d.ts",
+      "import": "./dist/esm/types.js",
+      "require": "./dist/cjs/types.cjs"
+    },
+    "./platform/user": {
+      "types": "./dist/esm/platform/user.d.ts",
+      "import": "./dist/esm/platform/user.js",
+      "require": "./dist/cjs/platform/user.cjs"
+    },
+    "./platform/payments": {
+      "types": "./dist/esm/platform/payments.d.ts",
+      "import": "./dist/esm/platform/payments.js",
+      "require": "./dist/cjs/platform/payments.cjs"
+    },
+    "./platform/location": {
+      "types": "./dist/esm/platform/location.d.ts",
+      "import": "./dist/esm/platform/location.js",
+      "require": "./dist/cjs/platform/location.cjs"
+    },
+    "./platform/contacts": {
+      "types": "./dist/esm/platform/contacts.d.ts",
+      "import": "./dist/esm/platform/contacts.js",
+      "require": "./dist/cjs/platform/contacts.cjs"
+    },
+    "./platform/notifications": {
+      "types": "./dist/esm/platform/notifications.d.ts",
+      "import": "./dist/esm/platform/notifications.js",
+      "require": "./dist/cjs/platform/notifications.cjs"
+    },
+    "./platform/storage": {
+      "types": "./dist/esm/platform/storage.d.ts",
+      "import": "./dist/esm/platform/storage.js",
+      "require": "./dist/cjs/platform/storage.cjs"
+    },
+    "./platform/camera": {
+      "types": "./dist/esm/platform/camera.d.ts",
+      "import": "./dist/esm/platform/camera.js",
+      "require": "./dist/cjs/platform/camera.cjs"
+    },
+    "./platform/microphone": {
+      "types": "./dist/esm/platform/microphone.d.ts",
+      "import": "./dist/esm/platform/microphone.js",
+      "require": "./dist/cjs/platform/microphone.cjs"
+    },
+    "./platform/biometrics": {
+      "types": "./dist/esm/platform/biometrics.d.ts",
+      "import": "./dist/esm/platform/biometrics.js",
+      "require": "./dist/cjs/platform/biometrics.cjs"
+    },
+    "./platform/clipboard": {
+      "types": "./dist/esm/platform/clipboard.d.ts",
+      "import": "./dist/esm/platform/clipboard.js",
+      "require": "./dist/cjs/platform/clipboard.cjs"
+    },
+    "./platform/share": {
+      "types": "./dist/esm/platform/share.d.ts",
+      "import": "./dist/esm/platform/share.js",
+      "require": "./dist/cjs/platform/share.cjs"
+    },
+    "./server": {
+      "types": "./dist/esm/server/index.d.ts",
+      "import": "./dist/esm/server/index.js",
+      "require": "./dist/cjs/server/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/Kornekt-Media/apps-sdk.git"
+  }
+}

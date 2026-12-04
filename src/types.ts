@@ -1,0 +1,188 @@
+// ── Bridge wire protocol ──────────────────────────────────────────────────
+
+export interface BridgeRequest {
+  id: string;
+  method: string;
+  params: unknown;
+  version: '1';
+}
+
+export interface BridgeError {
+  code:
+    | 'PERMISSION_DENIED'
+    | 'NOT_FOUND'
+    | 'NOT_AVAILABLE'
+    | 'NOT_AUTHENTICATED'
+    | 'VERSION_MISMATCH'
+    | 'RATE_LIMITED'
+    | 'QUOTA_EXCEEDED'
+    | 'USER_CANCELLED'
+    | 'TIMEOUT'
+    | 'INTERNAL'
+    | string;
+  message: string;
+}
+
+export interface BridgeResponse {
+  id: string;
+  result?: unknown;
+  error?: BridgeError;
+}
+
+export interface BridgeEvent {
+  event: string;
+  data?: unknown;
+}
+
+/** Low-level transport implemented by the native bridge or the web-frame bridge. */
+export interface BridgeTransport {
+  call<T = unknown>(method: string, params?: unknown): Promise<T>;
+  on(event: string, callback: (data: unknown) => void): () => void;
+}
+
+// ── Lifecycle ──────────────────────────────────────────────────────────────
+
+export type AppSnapshot = Record<string, unknown>;
+
+export type Unsubscribe = () => void;
+
+// ── Navigation / window ───────────────────────────────────────────────────
+
+export interface NavAction {
+  id: string;
+  icon?: string;
+  label?: string;
+}
+
+export interface NavBarOpts {
+  title?: string;
+  subtitle?: string;
+  actions?: NavAction[];
+  back?: boolean;
+}
+
+export interface PipOpts {
+  aspectRatio?: '16:9' | '1:1' | '4:3';
+}
+
+// ── user.get ───────────────────────────────────────────────────────────────
+
+export interface KornektUser {
+  id: string;
+  displayName: string;
+  handle: string;
+  avatar: string;
+  verified: boolean;
+}
+
+// ── payments.pay ───────────────────────────────────────────────────────────
+
+export type PayCurrency = 'NGN' | 'USD' | 'GBP' | 'tokens';
+
+export interface PayOpts {
+  amount: number;
+  currency: PayCurrency;
+  description: string;
+  orderId: string;
+  metadata?: Record<string, string>;
+}
+
+export interface PayResult {
+  transactionId: string;
+  status: 'success';
+  provider: 'kornekt_tokens' | 'flutterwave' | 'paystack';
+}
+
+// ── contacts.pick ──────────────────────────────────────────────────────────
+
+export interface ContactPickOpts {
+  multiple?: boolean;
+  title?: string;
+}
+
+// ── share ──────────────────────────────────────────────────────────────────
+
+export interface ShareContent {
+  url?: string;
+  title?: string;
+  text?: string;
+  imageUrl?: string;
+}
+
+// ── notifications.send ────────────────────────────────────────────────────
+
+export interface NotificationOpts {
+  title: string;
+  body: string;
+  at?: Date;
+  icon?: string;
+  data?: Record<string, unknown>;
+}
+
+// ── location.get ───────────────────────────────────────────────────────────
+
+export interface LocationOpts {
+  highAccuracy?: boolean;
+  timeout?: number;
+}
+
+export interface Location {
+  lat: number;
+  lng: number;
+  accuracy: number;
+  altitude?: number;
+}
+
+// ── camera.capture ─────────────────────────────────────────────────────────
+
+export interface CameraOpts {
+  mode?: 'photo' | 'video' | 'any';
+  source?: 'camera' | 'library' | 'any';
+  maxWidth?: number;
+  quality?: number;
+}
+
+export interface MediaCapture {
+  uri: string;
+  type: 'image' | 'video';
+  mimeType: string;
+  width?: number;
+  height?: number;
+  duration?: number;
+  size: number;
+}
+
+// ── microphone.record ─────────────────────────────────────────────────────
+
+export interface RecordOpts {
+  maxDuration?: number;
+  format?: 'aac' | 'webm' | 'auto';
+}
+
+export interface AudioCapture {
+  uri: string;
+  mimeType: string;
+  duration: number;
+  size: number;
+}
+
+/**
+ * `microphone.record()` starts recording immediately and returns a controller
+ * rather than resolving only once recording finishes — the caller drives the
+ * stop point. This resolves an ambiguity between two conflicting descriptions
+ * of the same API in the K-Apps platform spec (see apps-architecture-spec).
+ */
+export interface RecordingController {
+  stop(): Promise<AudioCapture>;
+  cancel(): void;
+}
+
+// ── biometrics.verify ─────────────────────────────────────────────────────
+
+export interface BiometricOpts {
+  reason?: string;
+}
+
+export interface BiometricResult {
+  verified: true;
+}
