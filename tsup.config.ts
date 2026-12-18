@@ -6,6 +6,7 @@ const entries = [
   'src/lifecycle/index.ts',
   'src/navigation/index.ts',
   'src/platform/user.ts',
+  'src/platform/auth.ts',
   'src/platform/payments.ts',
   'src/platform/location.ts',
   'src/platform/contacts.ts',

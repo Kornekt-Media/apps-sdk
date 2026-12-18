@@ -93,6 +93,48 @@ export interface PayResult {
   provider: 'kornekt_tokens' | 'flutterwave' | 'paystack';
 }
 
+// ── auth.signIn ────────────────────────────────────────────────────────────
+
+export interface SignInOptions {
+  /**
+   * OAuth client ID registered for this site (myaccount.kornekt.com or
+   * web-app's Developer → OAuth Clients page). Required on a standalone
+   * website — ignored inside a Kornekt host (native app or embedded K-App
+   * frame), since that session is already authenticated and signIn()
+   * resolves straight from it instead of redirecting anywhere.
+   */
+  clientId?: string;
+  /**
+   * Where Kornekt redirects back to after sign-in. Must exactly match one
+   * of this OAuth client's registered Redirect URIs (byte-for-byte,
+   * including trailing slash). Defaults to the current page's URL with no
+   * query string or hash.
+   */
+  redirectUri?: string;
+  /**
+   * Scopes to request, e.g. ['profile.name.display.read',
+   * 'profile.picture.read']. See GET {kauthBase}/oauth/scopes for the full
+   * catalog. Defaults to a minimal profile set (openid, display name,
+   * avatar, username).
+   */
+  scopes?: string[];
+  /**
+   * Overrides Kornekt's production auth host. Only needed to test against
+   * a self-hosted/local k-auth instance.
+   */
+  kauthBase?: string;
+}
+
+export interface AuthRedirectResult {
+  user: KornektUser;
+  accessToken: string;
+  refreshToken: string;
+  /** Seconds until accessToken expires. */
+  expiresIn: number;
+  /** The scopes actually granted — may be a subset of what signIn() requested. */
+  scopes: string[];
+}
+
 // ── contacts.pick ──────────────────────────────────────────────────────────
 
 export interface ContactPickOpts {

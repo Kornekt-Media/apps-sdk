@@ -37,6 +37,11 @@
       "import": "./dist/esm/platform/user.js",
       "require": "./dist/cjs/platform/user.cjs"
     },
+    "./platform/auth": {
+      "types": "./dist/esm/platform/auth.d.ts",
+      "import": "./dist/esm/platform/auth.js",
+      "require": "./dist/cjs/platform/auth.cjs"
+    },
     "./platform/payments": {
       "types": "./dist/esm/platform/payments.d.ts",
       "import": "./dist/esm/platform/payments.js",

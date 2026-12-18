@@ -1,6 +1,7 @@
 import * as lifecycle from './lifecycle';
 import * as navigation from './navigation';
 import * as user from './platform/user';
+import * as auth from './platform/auth';
 import * as payments from './platform/payments';
 import * as location from './platform/location';
 import * as contacts from './platform/contacts';
@@ -27,6 +28,7 @@ export const KornektApp = {
   pip: navigation.pip,
 
   user,
+  auth,
   payments,
   location,
   contacts,
@@ -48,6 +50,8 @@ export type {
   NavBarOpts,
   PipOpts,
   KornektUser,
+  SignInOptions,
+  AuthRedirectResult,
   PayCurrency,
   PayOpts,
   PayResult,
