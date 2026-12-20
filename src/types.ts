@@ -98,6 +98,12 @@ export interface PayResult {
 export interface ConnectResult {
   connected: true;
   appName?: string;
+  // The Kornekt account that just linked. Hand this to your OWN backend
+  // (an authenticated call on your own session) so it can attribute the
+  // link to one of your accounts — this response is the only place that
+  // information reaches you; there's no code and no webhook payload tied
+  // to this specific browser session the way the standalone flow has.
+  kornektUserId: string;
 }
 
 // ── auth.signIn ────────────────────────────────────────────────────────────

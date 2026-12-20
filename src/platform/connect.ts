@@ -32,6 +32,12 @@ export async function isHostAvailable(): Promise<boolean> {
  * get a short-lived code, show it to the buyer, and have them enter it
  * at kornekt.com/connect — the same two-party flow any device-linking
  * code bridges, since there's no shared browser context to skip it with.
+ *
+ * The resolved ConnectResult carries kornektUserId — send it to your own
+ * backend (an authenticated call on your own session) so it can attach
+ * the link to one of your accounts. This is the only place that ID
+ * reaches you for this flow: there's no code here, so nothing else
+ * correlates the event back to a specific one of your users.
  */
 export async function link(): Promise<ConnectResult> {
   const transport = await getTransport();
