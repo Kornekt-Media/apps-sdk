@@ -76,21 +76,24 @@ export interface KornektUser {
 }
 
 // ── payments.pay ───────────────────────────────────────────────────────────
-
-export type PayCurrency = 'NGN' | 'USD' | 'GBP' | 'tokens';
+//
+// Deliberately carries no amount, currency, or description — your OWN
+// backend already fixed those server-side with a signed payments.create
+// call (see @kornekt/apps-sdk/server), which is what this requestId
+// refers to. The host re-fetches the real amount from Kornekt's own
+// server the moment the prompt opens, the same way the standalone
+// consent page does — pay() just triggers the UI, it never carries
+// anything the guest page could use to misstate what's being charged.
 
 export interface PayOpts {
-  amount: number;
-  currency: PayCurrency;
-  description: string;
-  orderId: string;
-  metadata?: Record<string, string>;
+  requestId: string;
 }
 
 export interface PayResult {
-  transactionId: string;
-  status: 'success';
-  provider: 'kornekt_tokens' | 'flutterwave' | 'paystack';
+  status: 'approved';
+  requestId: string;
+  amount: number;
+  currency: string;
 }
 
 // ── connect.link ───────────────────────────────────────────────────────────

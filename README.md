@@ -10,14 +10,19 @@ suspend/resume and Picture-in-Picture.
 
 ## Install
 
+Not on the public npm registry (yet) — install directly from this repo, which is public:
+
 ```bash
-npm install @kornekt/apps-sdk
+npm install github:Kornekt-Media/apps-sdk
 ```
 
-Or, with no build step, load the standalone bundle and use the `window.KornektApp` global:
+Or, with no build step, load the standalone bundle and use the `window.KornektApp` global.
+This repo is public, so jsDelivr serves it as a CDN directly — no separate hosting needed.
+Pinned to a commit so your site doesn't change out from under you; swap in the latest
+commit SHA from https://github.com/Kornekt-Media/apps-sdk/commits/main when you want an update:
 
 ```html
-<script src="https://sdk.kornekt.com/apps/v1/bridge.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Kornekt-Media/apps-sdk@75a774e477565eccd3765070e6024b47d0e70e61/dist/bridge.js"></script>
 <script>
   KornektApp.user.get().then((user) => console.log(user.displayName));
 </script>
@@ -141,7 +146,7 @@ Fill in your app's credentials, call the methods — you never need to
 hand-write HMAC signing yourself.
 
 ```bash
-npm install @kornekt/apps-sdk
+npm install github:Kornekt-Media/apps-sdk
 ```
 
 ```ts
@@ -151,31 +156,40 @@ const kornekt = createKornektClient({
   appId: process.env.KORNEKT_APP_ID!,
   apiKeyId: process.env.KORNEKT_APP_API_KEY_ID!,
   apiKeySecret: process.env.KORNEKT_APP_API_KEY_SECRET!,
-  // baseUrl defaults to https://api.kornekt.com/api/apps — override for a local backend-core
+  // baseUrl defaults to https://apps.kornekt.com/api/apps — override only for a local backend-core
 });
 
-// Wallet-balance flow — link a buyer's Kornekt account once:
+// Wallet-balance flow — link a buyer's Kornekt account once. If your
+// K-App runs embedded in Kornekt's own window, skip this whole thing —
+// use the client-side isHostAvailable()/link() from
+// @kornekt/apps-sdk/platform/connect instead: one click, no code at all.
 const { code } = await kornekt.connect.initiate();
-// show `code` to the buyer; they enter it on Kornekt's own "Linked Apps" page
+// show `code` to the buyer; they enter it at kornekt.com/connect — NOT
+// myaccount-app's "Linked Apps" page, that only lists apps already
+// connected, it has no code-entry field.
 const { status, kornektUserId } = await kornekt.connect.status(code);
 
-// Then, per purchase:
+// Then, per purchase. amount is MAJOR units (56 = $56.00 / ₦56.00), the
+// same convention Bachs itself uses — NOT cents like Stripe/PayPal. A
+// real integration got this wrong and asked a buyer to approve $5,600
+// for a $56 order; the only sign was a jarring consent-screen total.
 const { confirmUrl, requestId } = await kornekt.payments.create({
   kornektUserId,
-  amount: 500000,
-  currency: 'NGN',
+  amount: 56,
+  currency: 'USD',
   productType: 'physical',
   description: '1x Starter plan',
 });
-// redirect the buyer to confirmUrl — it's Kornekt's own hosted consent
-// screen, including inline top-up if their balance is short. Don't build
-// your own payment-confirmation UI around this.
+// If embedded, prefer the client-side KornektApp.payments.pay({ requestId })
+// instead of redirecting to confirmUrl — shows an in-window Approve/Decline
+// prompt without ever navigating the app's own iframe away. confirmUrl is
+// for the standalone case: a buyer on your own site, outside Kornekt.
 
 const result = await kornekt.payments.status(requestId); // or use a webhook
 
 // Guest/card checkout — no Kornekt account needed on the buyer's end:
 const { checkoutUrl } = await kornekt.checkout.create({
-  amount: 500000,
+  amount: 56, // same major-units convention — no currency field here, see CreateCheckoutParams
   productType: 'physical',
   description: '1x Starter plan',
 });

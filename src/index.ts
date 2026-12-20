@@ -52,7 +52,6 @@ export type {
   KornektUser,
   SignInOptions,
   AuthRedirectResult,
-  PayCurrency,
   PayOpts,
   PayResult,
   ContactPickOpts,

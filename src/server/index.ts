@@ -3,6 +3,7 @@ export type {
   KornektClientConfig,
   ConnectInitiateResult,
   ConnectStatusResult,
+  ConnectLinkResult,
   CreatePaymentParams,
   CreatePaymentResult,
   PaymentStatusResult,

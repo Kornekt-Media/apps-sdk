@@ -25,6 +25,7 @@ export interface KornektClientConfig {
 
 export interface ConnectInitiateResult { code: string; expiresAt: string }
 export interface ConnectStatusResult { status: 'pending' | 'confirmed' | 'expired'; kornektUserId: string | null }
+export interface ConnectLinkResult { success: true; appName?: string; kornektUserId: string }
 
 export interface CreatePaymentParams {
   /** From a prior connect.confirm — payments.create 409s if this buyer hasn't connected yet. */
@@ -65,7 +66,12 @@ export interface CreateCheckoutResult {
   checkoutId: string;
 }
 
-const DEFAULT_BASE_URL = 'https://api.kornekt.com/api/apps';
+// apps.kornekt.com is services/apps' own real domain — api.kornekt.com is
+// backend-core's separate gateway, which doesn't proxy most of these
+// routes at all (confirmed: connect.initiate/status/host-link aren't
+// there). Shipped wrong for a while; found reading this file directly
+// while fixing the README example right below it.
+const DEFAULT_BASE_URL = 'https://apps.kornekt.com/api/apps';
 
 export class KornektClient {
   private readonly appId: string;
@@ -127,10 +133,12 @@ export class KornektClient {
 
   /** Pay-with-Kornekt wallet-balance flow — linking a buyer's Kornekt account. */
   readonly connect = {
-    /** Returns a short-lived 6-char code — show it to the buyer, they enter it on Kornekt's own "Linked Apps" page. */
+    /** Returns a short-lived 6-char code — show it to the buyer, they enter it at kornekt.com/connect (NOT myaccount-app's "Linked Apps" — that page only lists apps already connected, it has no code-entry field). Standalone sites only; an embedded K-App should use the client-side isHostAvailable()/link() instead — no code at all. */
     initiate: (): Promise<ConnectInitiateResult> => this.signedPost('connect.initiate', '/connect/initiate', {}),
     /** Poll this with the same code until status is 'confirmed' — or register a connect.confirmed webhook instead (see webhooks below). */
     status: (code: string): Promise<ConnectStatusResult> => this.signedGet('connect.status', '/connect/status', { code }),
+    /** Unifies a standalone site's own auth.signIn() with Connect — pass the OAuth access token your frontend got from that flow, redeemed server-to-server at k-auth's /userinfo, skipping the separate code step entirely. Requires the token to carry openid.read (auth.signIn()'s default scope). */
+    linkFromToken: (accessToken: string): Promise<ConnectLinkResult> => this.signedPost('connect.link-from-token', '/connect/link-from-token', { accessToken }),
   };
 
   /** Pay-with-Kornekt wallet-balance flow — the buyer must already be connected. */
