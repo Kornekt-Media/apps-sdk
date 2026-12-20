@@ -8,6 +8,7 @@ const entries = [
   'src/platform/user.ts',
   'src/platform/auth.ts',
   'src/platform/payments.ts',
+  'src/platform/connect.ts',
   'src/platform/location.ts',
   'src/platform/contacts.ts',
   'src/platform/notifications.ts',

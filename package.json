@@ -47,6 +47,11 @@
       "import": "./dist/esm/platform/payments.js",
       "require": "./dist/cjs/platform/payments.cjs"
     },
+    "./platform/connect": {
+      "types": "./dist/esm/platform/connect.d.ts",
+      "import": "./dist/esm/platform/connect.js",
+      "require": "./dist/cjs/platform/connect.cjs"
+    },
     "./platform/location": {
       "types": "./dist/esm/platform/location.d.ts",
       "import": "./dist/esm/platform/location.js",

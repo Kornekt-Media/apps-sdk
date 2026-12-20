@@ -93,6 +93,13 @@ export interface PayResult {
   provider: 'kornekt_tokens' | 'flutterwave' | 'paystack';
 }
 
+// ── connect.link ───────────────────────────────────────────────────────────
+
+export interface ConnectResult {
+  connected: true;
+  appName?: string;
+}
+
 // ── auth.signIn ────────────────────────────────────────────────────────────
 
 export interface SignInOptions {
