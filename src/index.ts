@@ -26,6 +26,7 @@ export const KornektApp = {
   close: navigation.close,
   setNavBar: navigation.setNavBar,
   pip: navigation.pip,
+  onBackPressed: navigation.onBackPressed,
 
   user,
   auth,

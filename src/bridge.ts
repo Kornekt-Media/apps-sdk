@@ -42,6 +42,18 @@ function createWebFrameBridge(): Promise<BridgeTransport | null> {
         resolve(transport);
         return;
       }
+      // The host's Refresh button asks the app to reload ITSELF, rather
+      // than the host hard-resetting the iframe's src back to the
+      // original launch URL — that's the only way to land back on
+      // wherever this app's own client-side routing has navigated to,
+      // since the host can never read a cross-origin iframe's current
+      // location to do that itself. Built in here (not behind `.on()`)
+      // so it works automatically for any app that bundles this bridge,
+      // with no app-side code required.
+      if (msg.type === 'kornekt:refresh') {
+        window.location.reload();
+        return;
+      }
       if (msg.id && pending.has(msg.id)) {
         const { resolve: res, reject } = pending.get(msg.id)!;
         pending.delete(msg.id);
