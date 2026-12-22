@@ -22,7 +22,7 @@ Pinned to a commit so your site doesn't change out from under you; swap in the l
 commit SHA from https://github.com/Kornekt-Media/apps-sdk/commits/main when you want an update:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/Kornekt-Media/apps-sdk@75a774e477565eccd3765070e6024b47d0e70e61/dist/bridge.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Kornekt-Media/apps-sdk@04045548eccd6920d365796d756b8e04492c0b14/dist/bridge.js"></script>
 <script>
   KornektApp.user.get().then((user) => console.log(user.displayName));
 </script>
