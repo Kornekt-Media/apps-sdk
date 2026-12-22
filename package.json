@@ -1,6 +1,6 @@
 {
   "name": "@kornekt/apps-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SDK for running apps inside the Kornekt platform (K-Apps)",
   "license": "MIT",
   "engines": {

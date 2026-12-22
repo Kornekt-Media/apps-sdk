@@ -8,6 +8,8 @@ talk to the host — the user's profile, payments, location, storage, camera,
 and the rest of the platform's permissioned APIs — plus lifecycle hooks for
 suspend/resume and Picture-in-Picture.
 
+See [CHANGELOG.md](./CHANGELOG.md) for what's new in each release.
+
 ## Install
 
 Not on the public npm registry (yet) — install directly from this repo, which is public:
