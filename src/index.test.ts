@@ -22,14 +22,10 @@ describe('KornektApp stub behavior (no host bridge, isTest)', () => {
     expect(await KornektApp.storage.get('k')).toBeNull();
   });
 
-  it('payments.pay() resolves a stub success result', async () => {
-    const result = await KornektApp.payments.pay({
-      amount: 500,
-      currency: 'NGN',
-      description: 'Order',
-      orderId: 'order_1',
-    });
-    expect(result.status).toBe('success');
+  it('payments.pay() resolves a stub approved result', async () => {
+    const result = await KornektApp.payments.pay({ requestId: 'req_order_1' });
+    expect(result.status).toBe('approved');
+    expect(result.requestId).toBe('req_order_1');
   });
 
   it('lifecycle subscriptions return an unsubscribe function', () => {

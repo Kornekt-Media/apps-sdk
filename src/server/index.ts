@@ -9,6 +9,8 @@ export type {
   PaymentStatusResult,
   CreateCheckoutParams,
   CreateCheckoutResult,
+  SignInCredential,
+  VerifiedSignIn,
 } from './client';
 export { sign, nonce, canonicalQueryString, verifyWebhookSignature } from './signing';
 export { KornektApiError, KornektConfigError } from './errors';

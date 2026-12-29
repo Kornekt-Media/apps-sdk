@@ -11,6 +11,7 @@ import * as camera from './platform/camera';
 import * as microphone from './platform/microphone';
 import * as biometrics from './platform/biometrics';
 import * as clipboard from './platform/clipboard';
+import * as connect from './platform/connect';
 import { share } from './platform/share';
 
 export const KornektApp = {
@@ -27,10 +28,12 @@ export const KornektApp = {
   setNavBar: navigation.setNavBar,
   pip: navigation.pip,
   onBackPressed: navigation.onBackPressed,
+  preventLeave: navigation.preventLeave,
 
   user,
   auth,
   payments,
+  connect,
   location,
   contacts,
   notifications,

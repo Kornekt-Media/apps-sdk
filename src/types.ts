@@ -73,6 +73,13 @@ export interface KornektUser {
   handle: string;
   avatar: string;
   verified: boolean;
+  /**
+   * Only from auth.signIn() inside Kornekt. Send it to your own server and
+   * check it there with kornekt.auth.verify({ proof }). It works once, for
+   * your app only, for 5 minutes. The id above is NOT proof: anyone can type
+   * someone else's.
+   */
+  proof?: string;
 }
 
 // ── payments.pay ───────────────────────────────────────────────────────────

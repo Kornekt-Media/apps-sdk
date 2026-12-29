@@ -21,6 +21,43 @@ export function setNavBar(opts: NavBarOpts | null): void {
   fireAndForget('setNavBar', opts);
 }
 
+const LEAVE_WARNING_MS = 10 * 60 * 1000;
+
+/**
+ * Warns people before they leave while something important is happening, such
+ * as placing an order. Call the function it returns as soon as that ends.
+ *
+ * Inside Kornekt, Kornekt draws the warning with your message as plain text
+ * (up to 120 characters). On your own website the browser shows its own
+ * words. "Leave anyway" always works, and it ends by itself after 10 minutes.
+ */
+export function preventLeave(message: string): Unsubscribe {
+  if (typeof window === 'undefined') return () => {};
+  const id = Math.random().toString(36).slice(2);
+  let ended = false;
+  const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+  const ready = getTransport().then(async (transport) => {
+    if (ended) return null;
+    try {
+      if (!transport) throw null;
+      await transport.call('preventLeave.set', { id, message: String(message).slice(0, 120) });
+      return transport;
+    } catch {
+      if (!ended) window.addEventListener('beforeunload', warn);
+      return null;
+    }
+  });
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer);
+    window.removeEventListener('beforeunload', warn);
+    ready.then((transport) => transport?.call('preventLeave.clear', { id }).catch(() => {}));
+  };
+  const timer = setTimeout(end, LEAVE_WARNING_MS);
+  return end;
+}
+
 let backHandler: (() => boolean) | null = null;
 let backSubscribed = false;
 

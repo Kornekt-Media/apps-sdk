@@ -1,4 +1,5 @@
 import { KornektApp } from './index';
+import { registerButtons } from './ui/buttons';
 
 declare global {
   interface Window {
@@ -8,4 +9,5 @@ declare global {
 
 if (typeof window !== 'undefined') {
   window.KornektApp = KornektApp;
+  registerButtons();
 }

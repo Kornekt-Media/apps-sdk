@@ -2,6 +2,8 @@ import { getTransport } from '../bridge';
 import { bridgeError } from '../errors';
 import type { KornektUser, SignInOptions, AuthRedirectResult } from '../types';
 
+export { askToSignInAgain } from '../ui/signInAgain';
+
 const DEFAULT_KAUTH_BASE = 'https://accounts.kornekt.com';
 
 // Mirrors user.ts's own default via AppWindow.tsx's PERMISSION_TO_SCOPES,
@@ -106,10 +108,10 @@ async function redirectToSignIn(opts: SignInOptions): Promise<never> {
 /**
  * Unified "Sign in with Kornekt" entry point.
  *
- * Inside a Kornekt host (native app, or a K-App embedded via iframe) this
- * resolves immediately from the existing session — same call as user.get(),
- * since that's already what triggers the host's own OAuth flow the first
- * time it's needed.
+ * Inside a Kornekt window this shows Kornekt's own "Continue as…" card and
+ * resolves with the person and a one-time `proof` for your server to check
+ * with kornekt.auth.verify(). A host that doesn't know this yet falls back to
+ * user.get(), which gives no proof.
  *
  * On a standalone website (Runtime.isStandalone, i.e. no host to talk to)
  * there is no existing session to resolve from: this does a full top-level
@@ -123,7 +125,14 @@ async function redirectToSignIn(opts: SignInOptions): Promise<never> {
  */
 export async function signIn(opts: SignInOptions = {}): Promise<KornektUser> {
   const transport = await getTransport();
-  if (transport) return transport.call<KornektUser>('user.get');
+  if (transport) {
+    try {
+      return await transport.call<KornektUser>('auth.signIn');
+    } catch (err) {
+      if ((err as { code?: string } | null)?.code !== 'NOT_AVAILABLE') throw err;
+      return transport.call<KornektUser>('user.get');
+    }
+  }
   return redirectToSignIn(opts);
 }
 

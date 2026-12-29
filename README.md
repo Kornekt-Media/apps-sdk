@@ -18,13 +18,12 @@ Not on the public npm registry (yet) — install directly from this repo, which 
 npm install github:Kornekt-Media/apps-sdk
 ```
 
-Or, with no build step, load the standalone bundle and use the `window.KornektApp` global.
-This repo is public, so jsDelivr serves it as a CDN directly — no separate hosting needed.
-Pinned to a commit so your site doesn't change out from under you; swap in the latest
-commit SHA from https://github.com/Kornekt-Media/apps-sdk/commits/main when you want an update:
+Or, with no build step, load the ready-made script from Kornekt. It adds the
+`window.KornektApp` global and both buttons. Fixes reach you automatically;
+anything that could break your app will get a new address (`v2.js`):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/Kornekt-Media/apps-sdk@04045548eccd6920d365796d756b8e04492c0b14/dist/bridge.js"></script>
+<script src="https://kornekt.com/sdk/v1.js"></script>
 <script>
   KornektApp.user.get().then((user) => console.log(user.displayName));
 </script>
@@ -43,12 +42,8 @@ KornektApp.onResume((snapshot) => {
 });
 
 try {
-  await KornektApp.payments.pay({
-    amount: 500,
-    currency: 'NGN',
-    description: 'Order #123',
-    orderId: 'abc',
-  });
+  // Your server creates the payment first (see "Pay with Kornekt" below)
+  await KornektApp.payments.pay({ requestId });
 } catch (err) {
   if (err.code === 'USER_CANCELLED') return; // not an error, don't proceed
   throw err;
@@ -62,6 +57,84 @@ import { onLaunch, onBackground } from '@kornekt/apps-sdk/lifecycle';
 import { pay } from '@kornekt/apps-sdk/platform/payments';
 import type { KornektUser, PayOpts, PayResult } from '@kornekt/apps-sdk/types';
 ```
+
+## Continue with Kornekt
+
+One button for signing up and signing in. Use ours, unchanged, so people
+recognise it. It works on your own website and inside Kornekt on the web. In
+the Kornekt mobile app it isn't available yet.
+
+```html
+<kornekt-signin-button client-id="YOUR_CLIENT_ID"></kornekt-signin-button>
+```
+
+```ts
+import '@kornekt/apps-sdk/buttons';
+
+const button = document.querySelector('kornekt-signin-button')!;
+button.signIn = (credential) =>
+  fetch('/api/auth/kornekt', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(credential),
+  });
+button.addEventListener('signedin', () => location.assign('/account'));
+```
+
+On **your server**, ask Kornekt who it is. Never sign someone in from an ID
+your page sent: anyone can type an ID.
+
+```ts
+app.post('/api/auth/kornekt', async (req, res) => {
+  try {
+    const { proof, accessToken } = req.body;
+    const { kornektUserId, displayName } = await kornekt.auth.verify({ proof, accessToken });
+    // Find the account with this kornektUserId, or create one. Then start
+    // your own session. The person is now connected for payments too.
+  } catch (err) {
+    if (err.status === 401) return res.status(401).end(); // the button asks them to sign in again
+    res.status(502).end();
+  }
+});
+```
+
+- A `401` makes the button show a small "Please sign in again" window. To show
+  it elsewhere, for example when your own session ends, call
+  `KornektApp.auth.askToSignInAgain()`.
+- `client-id` is only used on your own website. Create one at
+  myaccount.kornekt.com/developer.
+- Options: `theme="light"`, `size="small"` or `size="full"`.
+- Events: `signedin`, `cancelled`, `failed`.
+
+## Pay with Kornekt button
+
+```html
+<kornekt-pay-button></kornekt-pay-button>
+```
+
+```ts
+const pay = document.querySelector('kornekt-pay-button')!;
+// Your server calls kornekt.payments.create() and returns its answer
+pay.createPayment = () => fetch('/api/orders/7/pay', { method: 'POST' }).then((r) => r.json());
+pay.addEventListener('approved', () => showOrder());
+```
+
+Inside Kornekt it opens the approval card. On your own website it opens
+Kornekt's payment page. Pass `returnUrl` to `payments.create()` to give people
+a way back: it must be on your app's registered address, and
+`kornekt_payment=<requestId>` is added to it. Always confirm the result on
+your server with `kornekt.payments.status(requestId)` before delivering anything.
+
+## Don't leave yet
+
+```ts
+const done = KornektApp.preventLeave('Your order is being saved.');
+try { await saveOrder(); } finally { done(); }
+```
+
+Kornekt on the web asks before the person closes, minimises or reloads your app.
+The mobile app doesn't yet. They can always choose to leave. It ends by itself after 10 minutes. Payments approved
+inside Kornekt are covered without this.
 
 ## Runtimes
 
@@ -99,7 +172,10 @@ KornektApp.pip.exit()
 await KornektApp.user.get()
 await KornektApp.location.get(opts?)
 await KornektApp.contacts.pick(opts?)
-await KornektApp.payments.pay(opts)
+await KornektApp.payments.pay({ requestId })
+await KornektApp.auth.signIn(opts?)       // the button does this for you
+await KornektApp.auth.askToSignInAgain()
+KornektApp.preventLeave(message)          // returns a function that ends it
 await KornektApp.notifications.send(opts)
 await KornektApp.storage.get(key)
 await KornektApp.storage.set(key, value)
@@ -181,6 +257,7 @@ const { confirmUrl, requestId } = await kornekt.payments.create({
   currency: 'USD',
   productType: 'physical',
   description: '1x Starter plan',
+  returnUrl: 'https://your-app.com/orders/7', // optional
 });
 // If embedded, prefer the client-side KornektApp.payments.pay({ requestId })
 // instead of redirecting to confirmUrl — shows an in-window Approve/Decline
@@ -188,6 +265,17 @@ const { confirmUrl, requestId } = await kornekt.payments.create({
 // for the standalone case: a buyer on your own site, outside Kornekt.
 
 const result = await kornekt.payments.status(requestId); // or use a webhook
+
+// More than one currency: a fixed price in each, and the buyer picks one
+await kornekt.payments.create({
+  kornektUserId,
+  amounts: [{ currency: 'USD', amount: 56 }, { currency: 'NGN', amount: 56000 }],
+  productType: 'physical',
+});
+
+// Channels in your app's own Hub. The first 5 are free, then a flat fee each.
+const { channel } = await kornekt.channels.create({ name: 'News', slug: 'news' });
+await kornekt.channels.post(channel._id, { content: 'We are live!' });
 
 // Guest/card checkout — no Kornekt account needed on the buyer's end:
 const { checkoutUrl } = await kornekt.checkout.create({
@@ -224,6 +312,9 @@ npm run build       # emits dist/esm, dist/cjs, and the standalone dist/bridge.j
 npm run typecheck
 npm test
 ```
+
+To release the ready-made script, copy `dist/bridge.js` to `public/sdk/v1.js` in
+the web app, without its last `sourceMappingURL` line, and deploy the web app.
 
 ## Status
 

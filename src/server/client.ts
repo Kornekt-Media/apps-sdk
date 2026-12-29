@@ -27,15 +27,27 @@ export interface ConnectInitiateResult { code: string; expiresAt: string }
 export interface ConnectStatusResult { status: 'pending' | 'confirmed' | 'expired'; kornektUserId: string | null }
 export interface ConnectLinkResult { success: true; appName?: string; kornektUserId: string }
 
-export interface CreatePaymentParams {
+export interface SignInCredential { proof?: string; accessToken?: string }
+export interface VerifiedSignIn { success: true; kornektUserId: string; username: string | null; displayName: string | null }
+
+/** One fixed price per currency — the buyer picks which currency to pay in. */
+export interface PaymentAmountEntry {
+  currency: string;
+  amount: number;
+}
+
+export type CreatePaymentParams = {
   /** From a prior connect.confirm — payments.create 409s if this buyer hasn't connected yet. */
   kornektUserId: string;
-  amount: number;
-  currency: string;
   productType: 'physical' | 'virtual';
   description?: string;
   meta?: Record<string, unknown>;
-}
+  /** Where Kornekt's page offers to take the buyer back to. Must be on your app's own registered address. */
+  returnUrl?: string;
+} & (
+  | { amount: number; currency: string; amounts?: never }
+  | { amounts: PaymentAmountEntry[]; amount?: never; currency?: never }
+);
 export interface CreatePaymentResult {
   requestId: string;
   /** Kornekt's own hosted consent screen — redirect the buyer here. Never build your own payment-confirmation UI around this. */
@@ -64,6 +76,30 @@ export interface CreateCheckoutResult {
   /** A real Bachs-hosted checkout session — redirect the buyer here. No Kornekt account or session needed on their end. */
   checkoutUrl: string;
   checkoutId: string;
+}
+
+export interface CreateChannelParams {
+  name: string;
+  slug: string;
+  description?: string;
+  /** Accepted and stored, not yet enforced by Kornekt for anyone — public/business Hub channels included, not just apps'. Reserved for a future access-control pass. */
+  visibility?: 'public' | 'members_only';
+  /** Only matters for human posting in Kornekt's own UI; irrelevant to this SDK's own channels.post, which always posts as the app itself. */
+  postPermission?: 'everyone' | 'members_only' | 'staff_only';
+}
+export interface CreateChannelResult {
+  channel: { _id: string; name: string; slug: string; visibility: string; postPermission: string };
+  /** True once your Hub already had 5 channels before this one — see billing below. */
+  billed: boolean;
+  feeKrn: number;
+  freeChannelsRemaining: number;
+}
+export interface PostToChannelParams {
+  /** Text only for now — no media attachments yet. */
+  content: string;
+}
+export interface PostToChannelResult {
+  post: { _id: string; content: string; channelId: string; createdAt: string };
 }
 
 // apps.kornekt.com is services/apps' own real domain — api.kornekt.com is
@@ -131,6 +167,18 @@ export class KornektClient {
     return this.handleResponse<T>(res);
   }
 
+  /** Continue with Kornekt — find out, on your server, who really signed in. */
+  readonly auth = {
+    /**
+     * Pass what your page received: `proof` inside Kornekt, or `accessToken`
+     * from a website sign-in. Never trust a Kornekt ID sent by a browser.
+     * Throws KornektApiError with status 401 when the person has to sign in
+     * again: answer your page with a 401 and the SDK's button asks them.
+     * Also connects the account for payments.
+     */
+    verify: (credential: SignInCredential): Promise<VerifiedSignIn> => this.signedPost('signin.verify', '/signin/verify', { proof: credential.proof, accessToken: credential.accessToken }),
+  };
+
   /** Pay-with-Kornekt wallet-balance flow — linking a buyer's Kornekt account. */
   readonly connect = {
     /** Returns a short-lived 6-char code — show it to the buyer, they enter it at kornekt.com/connect (NOT myaccount-app's "Linked Apps" — that page only lists apps already connected, it has no code-entry field). Standalone sites only; an embedded K-App should use the client-side isHostAvailable()/link() instead — no code at all. */
@@ -153,6 +201,23 @@ export class KornektClient {
   readonly checkout = {
     /** Returns a real Bachs-hosted checkoutUrl. Settles to your app's own resolved wallet (you, or your Business) — there's no poll endpoint for this path, use a webhook. */
     create: (params: CreateCheckoutParams): Promise<CreateCheckoutResult> => this.signedPost('checkout.create', '/checkout-sessions', params),
+  };
+
+  /**
+   * Channels inside your App's own Hub — lets your app power real Kornekt
+   * feeds, not just a payments surface. The first 5 channels per app are
+   * free; every one after that costs a flat fee (currently 50 KRN),
+   * charged to whichever wallet owns your app (you, or your Business) —
+   * same resolved-wallet concept checkout.create settles to. Kornekt has
+   * no visibility into, and enforces nothing about, WHICH of your own
+   * users may trigger channels.create — that's entirely your own app's
+   * business logic on your own backend; Kornekt only enforces the
+   * free-threshold + fee, uniformly, regardless of who/what triggered it.
+   */
+  readonly channels = {
+    create: (params: CreateChannelParams): Promise<CreateChannelResult> => this.signedPost('channels.create', '/channels', params),
+    /** Text-only for now — no media attachments yet. Always posts as your app itself (postedAsType: 'app'), never as an individual end user. */
+    post: (channelId: string, params: PostToChannelParams): Promise<PostToChannelResult> => this.signedPost('channels.post', `/channels/${channelId}/posts`, params),
   };
 
   /** Verifying an inbound webhook Kornekt sends to your own callback URL — registered separately, through your own Kornekt login, not this client. */

@@ -3,6 +3,48 @@
 All notable changes to `@kornekt/apps-sdk` are documented here, newest first.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.0] - 2026-12-29
+
+Official sign-in and pay buttons. Your existing calls keep working, but read
+**Security** below if your website signs people in with Kornekt.
+
+Works on your own website and inside Kornekt on the web. In the Kornekt
+mobile app, the sign-in button, the "Continue as" card and `preventLeave`
+come later; `user.get()`, `connect.link()` and `payments.pay()` work there
+as before.
+
+### Added
+- `<kornekt-signin-button>` and `<kornekt-pay-button>` (`@kornekt/apps-sdk/buttons`,
+  and included in the script-tag bundle): Kornekt's official buttons.
+- `kornekt.auth.verify({ proof | accessToken })` for your server.
+- `KornektApp.auth.askToSignInAgain()`: a small "Please sign in again" window.
+- `KornektApp.preventLeave(message)`: asks before someone leaves mid-task.
+- `returnUrl` on `payments.create()`: a way back to your app after paying.
+- `KornektApp.connect` is now available from the main import.
+- `kornekt.channels.create()` and `kornekt.channels.post()` for your server:
+  channels in your app's own Hub. The first 5 are free.
+- `amounts: [{ currency, amount }, ...]` on `payments.create()`: a fixed price
+  per currency, and the buyer picks one. Use it instead of `amount`/`currency`.
+
+### Changed
+- Inside Kornekt, `auth.signIn()` shows Kornekt's own "Continue as" card and
+  also returns a one-time `proof` for your server.
+
+### Fixed
+- The ready-made script is now at `https://kornekt.com/sdk/v1.js`. The older
+  jsDelivr address never worked, because built files aren't in this repo.
+- The test stub for `payments.pay()` now has the real result's shape
+  (`status: 'approved'`, `requestId`, `amount`, `currency`). Tests that expect
+  `status: 'success'` need updating.
+
+### Security
+- From 6 January 2027, Kornekt refuses sign-in tokens that were issued to a
+  different app. If your website's sign-in uses a different client ID from
+  your app's own, it must be listed on your app before then
+  (`signInClientIds`).
+- Never sign someone in from a `kornektUserId` sent by a browser, including
+  the one from `connect.link()`. Use `kornekt.auth.verify()`.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

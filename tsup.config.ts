@@ -18,6 +18,7 @@ const entries = [
   'src/platform/biometrics.ts',
   'src/platform/clipboard.ts',
   'src/platform/share.ts',
+  'src/ui/buttons.ts',
   'src/server/index.ts',
 ];
 

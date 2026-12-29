@@ -29,12 +29,17 @@ export const stubTransport: BridgeTransport = {
     switch (method) {
       case 'user.get':
         return STUB_USER as unknown as T;
+      case 'auth.signIn':
+        return { ...STUB_USER, proof: 'ksp_stub' } as unknown as T;
       case 'location.get':
         return STUB_LOCATION as unknown as T;
       case 'contacts.pick':
         return (p.multiple ? [STUB_USER] : [STUB_USER]) as unknown as T;
       case 'payments.pay':
-        return { transactionId: 'txn_stub_001', status: 'success', provider: 'kornekt_tokens' } as unknown as T;
+        // Matches the real PayResult shape (types.ts) — a prior stub shape
+        // ({transactionId, status:'success', provider}) predates the
+        // requestId-based approve/decline redesign and never got updated.
+        return { status: 'approved', requestId: (p.requestId as string) ?? 'req_stub_001', amount: 500, currency: 'NGN' } as unknown as T;
       case 'notifications.send':
         return undefined as unknown as T;
       case 'share':
