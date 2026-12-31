@@ -40,8 +40,8 @@ as before.
 ### Security
 - From 6 January 2027, Kornekt refuses sign-in tokens that were issued to a
   different app. If your website's sign-in uses a different client ID from
-  your app's own, it must be listed on your app before then
-  (`signInClientIds`).
+  your app's own, it must be listed on your app before then: My Account →
+  Developer → your app → Credentials → Website sign-in client IDs.
 - Never sign someone in from a `kornektUserId` sent by a browser, including
   the one from `connect.link()`. Use `kornekt.auth.verify()`.
 
